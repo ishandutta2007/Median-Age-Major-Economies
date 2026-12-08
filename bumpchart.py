@@ -119,7 +119,5 @@ plt.title("Median Age Rank Bump Chart: Major Economies (2026 → 2040 → 2060)\
           fontsize=15, fontweight="bold", pad=25)
 
 plt.tight_layout()
-plt.show()
-
 plt.savefig(OUTPUT_FILE, dpi=200, bbox_inches="tight")
 plt.show()
