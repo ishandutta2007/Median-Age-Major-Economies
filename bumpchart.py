@@ -49,24 +49,23 @@ data = [
 df = pd.DataFrame(data, columns=["Economy", "2026", "2040", "2060"])
 years = ["2026", "2040", "2060"]
 
-# Calculate ranks (1 = Oldest, 40 = Youngest)
-# method='first' breaks ties cleanly so lines don't overlap on the same rank
+# Calculate ranks (1 = Youngest, 40 = Oldest)
 ranks = pd.DataFrame()
 ranks["Economy"] = df["Economy"]
 for y in years:
-    ranks[y] = df[y].rank(ascending=False, method="first")
+    ranks[y] = df[y].rank(ascending=True, method="first")
 
 # Highlight key movers to keep the 40-line chart readable
 highlights = {
-    "South Korea": "#d62728",   # Red
-    "Japan": "#1f77b4",         # Blue
-    "China": "#ff7f0e",         # Orange
-    "Thailand": "#9467bd",      # Purple
-    "Singapore": "#2ca02c",     # Green
-    "United States": "#17becf", # Cyan
-    "Germany": "#8c564b",       # Brown
+    "Philippines": "#bcbd22",   # Olive (Stays #1 youngest)
+    "Israel": "#17becf",        # Cyan (Rises to #2 youngest)
+    "Indonesia": "#2ca02c",     # Green (Moves into top 3 youngest)
     "India": "#e377c2",         # Pink
-    "Philippines": "#bcbd22",   # Olive
+    "United States": "#1f77b4", # Blue (Moves up in youth rank due to slower aging)
+    "China": "#ff7f0e",         # Orange (Drops sharply toward oldest)
+    "Thailand": "#9467bd",      # Purple (Drops sharply toward oldest)
+    "South Korea": "#d62728",   # Red (Drops to #40 oldest)
+    "Japan": "#8c564b",         # Brown (Starts #40, moves up slightly to #37)
 }
 
 fig, ax = plt.subplots(figsize=(13, 15))
@@ -101,14 +100,14 @@ for idx, row in ranks.iterrows():
             ha="left", va="center", fontsize=8.5, color="black" if econ in highlights else "#555555", fontweight=fontweight)
 
 # Formatting the bump chart
-ax.invert_yaxis()  # Rank 1 at the top
+ax.invert_yaxis()  # Rank 1 (Youngest) at the top, Rank 40 (Oldest) at the bottom
 ax.set_xlim(-0.55, 2.55)
 ax.set_ylim(41, 0)
 ax.set_xticks([0, 1, 2])
 ax.set_xticklabels(years, fontsize=13, fontweight="bold")
 ax.xaxis.tick_top()
 
-# Remove spines and y-axis ticks for a clean Tufte-style look
+# Remove spines and y-axis ticks
 ax.set_yticks([])
 for spine in ["top", "bottom", "left", "right"]:
     ax.spines[spine].set_visible(False)
@@ -116,10 +115,11 @@ for spine in ["top", "bottom", "left", "right"]:
 # Vertical gridlines for the three milestone years
 ax.grid(axis="x", linestyle="--", alpha=0.5, color="#888888")
 
-plt.title("Median Age Rank Bump Chart: Major Economies (2026 → 2040 → 2060)\n(Rank 1 = Oldest Economy)", 
+plt.title("Median Age Rank Bump Chart: Major Economies (2026 → 2040 → 2060)\n(Rank 1 = Youngest Economy, Rank 40 = Oldest Economy)", 
           fontsize=15, fontweight="bold", pad=25)
 
 plt.tight_layout()
+plt.show()
 
 plt.savefig(OUTPUT_FILE, dpi=200, bbox_inches="tight")
 plt.show()
